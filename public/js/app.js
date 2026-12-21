@@ -384,10 +384,10 @@ export class App {
           <div class="feature-card">${icon('shield')}<strong>CONSENT FIRST</strong><p>Nothing starts until each operator explicitly confirms. Only people who joined the room and gave consent are targetable.</p></div>
           <div class="feature-card">${icon('users')}<strong>REGISTERED TARGETS ONLY</strong><p>Unregistered bodies, bystanders, walls and furniture are shown gray and never register hits. You can never hit yourself or an ally while friendly fire is off.</p></div>
           <div class="feature-card">${icon('info')}<strong>NO REAL WEAPONS</strong><p>All weapons, ammo and effects are virtual. Real firearms, projectiles and physical force are never part of the game.</p></div>
-          <div class="feature-card">${icon('target')}<strong>SERVER-AUTHORITATIVE FAIR PLAY</strong><p>Damage, ammo, reloads, health, eliminations, timer and results are decided by the server — never by any single device.</p></div>
+          <div class="feature-card">${icon('target')}<strong>AUTHORITATIVE FAIR PLAY</strong><p>Damage, ammo, reloads, health, eliminations, timer and results are decided by one authoritative game engine — never by the device that fires.</p></div>
           <div class="feature-card">${icon('alert')}<strong>PLAY SAFE</strong><p>Stay aware of your surroundings, do not play near traffic, heights or hazards, and keep the phone at arm's length instead of chasing people.</p></div>
         </div>
-        <p class="consent-foot-note">No personal data is collected beyond the callsign you choose and the temporary room state. Room state lives in server memory and disappears when the room is empty.</p>`;
+        <p class="consent-foot-note">No personal data is collected beyond the callsign you choose and the temporary room state. Room state lives only in memory and disappears when the room is empty.</p>`;
     } else {
       eyebrow = 'OPERATOR BRIEF';
       title = 'FIELD <em>MANUAL</em>';
@@ -665,7 +665,7 @@ export class App {
       <ul class="consent-list">
         <li><strong>On-device processing.</strong> Camera frames are analysed locally on this phone by the pose-tracking model to find people. Frames are never recorded, uploaded or stored.</li>
         <li><strong>Only consenting operators are targets.</strong> Bodies are linked to players who joined this room. Unregistered people, bystanders, walls and furniture stay unregistered and can never take damage.</li>
-        <li><strong>Virtual weapons only.</strong> Every weapon, round and hit is simulated by the game server. There are no real weapons, projectiles or physical effects.</li>
+        <li><strong>Virtual weapons only.</strong> Every weapon, round and hit is simulated by the room's authoritative game engine. There are no real weapons, projectiles or physical effects.</li>
         <li><strong>You can leave at any time.</strong> Leaving the room or closing the page stops the camera immediately.</li>
       </ul>
       <label class="consent-check" for="consent-check"><input type="checkbox" id="consent-check"><span>I agree to let REALITY STRIKE use my camera for on-device pose tracking during this match, and I understand nothing is recorded or uploaded.</span></label>
@@ -829,6 +829,13 @@ export class App {
 
   _teardownToHome() {
     this._closeFlow();
+    try {
+      // Static P2P transport: release any host runtime / guest reconnect loop.
+      // The Socket.IO transport has no such hook.
+      if (typeof this.net.clearRoom === 'function') this.net.clearRoom();
+    } catch (_) {
+      /* ignore */
+    }
     try {
       closeAllModals('teardown');
     } catch (_) {

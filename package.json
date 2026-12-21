@@ -6,6 +6,7 @@
   "scripts": {
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
+    "build:pages": "node scripts/build-pages.mjs",
     "test": "node --test"
   },
   "keywords": [

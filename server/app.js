@@ -139,6 +139,7 @@ function createRealtime(options = {}) {
       httpsPort: options.httpsPort || null,
       disconnectGraceMs: options.disconnectGraceMs || 15000,
       allowedDurationsMs: options.allowedDurationsMs,
+      snapshot: options.snapshot || null,
       log: options.verbose ? (...args) => console.log('[game]', ...args) : () => {},
     });
     ioRef = io;

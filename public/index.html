@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#070b0f">
   <meta name="description" content="REALITY STRIKE — a real-world, camera-AR multiplayer shooting game. Your surroundings are the battlefield.">
   <title>REALITY STRIKE — Camera-AR Multiplayer</title>
-  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/css/base.css">
-  <link rel="stylesheet" href="/css/home.css">
-  <link rel="stylesheet" href="/css/lobby.css">
-  <link rel="stylesheet" href="/css/game.css">
-  <link rel="stylesheet" href="/css/overlays.css">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/lobby.css">
+  <link rel="stylesheet" href="./css/game.css">
+  <link rel="stylesheet" href="./css/overlays.css">
 </head>
 <body>
   <div id="app" data-screen="home" data-connection="connecting">
@@ -27,7 +27,7 @@
       <div class="home-grid">
         <div class="home-main">
           <header class="home-top">
-            <a class="brand" href="/" aria-label="REALITY STRIKE home">
+            <a class="brand" href="./" aria-label="REALITY STRIKE home">
               <span class="brand-mark" aria-hidden="true">
                 <svg viewBox="0 0 48 48" fill="none">
                   <path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" stroke="currentColor" stroke-width="2"/>
@@ -338,7 +338,7 @@
                 </div>
                 <div class="https-tip" id="https-tip" hidden>
                   <strong>PHONE CAN'T OPEN THE QR LINK?</strong>
-                  <p>Plain HTTP only works for camera access on localhost. Start the server with HTTPS enabled (default on port 3443) and accept the certificate warning once per phone.</p>
+                  <p>Browsers only allow camera access on HTTPS or localhost. Open the secure https:// link shared by your host and accept the certificate warning once per phone if prompted.</p>
                 </div>
               </div>
             </div>
@@ -383,7 +383,7 @@
                 <div class="select-wrap">
                   <select id="lobby-duration" class="select-input" aria-label="Match timer"></select>
                 </div>
-                <small class="field-help">Clock is authoritative on the server.</small>
+                <small class="field-help">Match clock is authoritative for every operator.</small>
               </div>
             </div>
 

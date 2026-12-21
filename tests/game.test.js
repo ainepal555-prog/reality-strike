@@ -395,3 +395,89 @@ test('rejoin preserves a lobby seat and rejected inputs are safe', async (t) => 
   });
   assert.equal(badRejoin.error.code, 'SESSION_EXPIRED');
 });
+
+test('engine snapshot restores a live match for the browser-hosted P2P build and rejects junk', async (t) => {
+  const ctx = await startServer(t);
+  const host = await createRoom(ctx, 'Alpha');
+  const guest = await joinRoom(ctx, host.code, 'Bravo');
+  const started = await host.emit('match:start', {});
+  assert.equal(started.ok, true);
+
+  const hit = await fire(guest, host.you.id, 'head', 0.9);
+  assert.equal(hit.hit, true);
+  assert.equal(hit.targetHp, 50);
+  const reload = await guest.emit('weapon:reload', {});
+  assert.equal(reload.ok, true);
+  assert.equal(reload.durationMs, 1800);
+
+  // Simulate the host page saving its room to localStorage and being reloaded.
+  const snapshot = JSON.parse(JSON.stringify(ctx.game.exportSnapshot()));
+  assert.equal(snapshot.v, 1);
+  assert.equal(snapshot.rooms.length, 1);
+  assert.equal(snapshot.rooms[0].code, host.code);
+  assert.equal(snapshot.rooms[0].players.length, 2);
+  assert.equal(snapshot.rooms[0].players.find((p) => p.id === host.you.id).hp, 50);
+
+  const ctx2 = await startServer(t, { snapshot });
+  const host2 = await connect(ctx2);
+  const rejoinedHost = await host2.emit('room:rejoin', {
+    code: host.code,
+    playerId: host.you.id,
+    token: host.you.token,
+  });
+  assert.equal(rejoinedHost.ok, true, JSON.stringify(rejoinedHost));
+  assert.equal(rejoinedHost.room.phase, 'playing');
+  assert.equal(rejoinedHost.room.round, 1);
+  assert.equal(rejoinedHost.room.hostId, host.you.id);
+  assert.equal(rejoinedHost.room.match.endsAt, snapshot.rooms[0].match.endsAt);
+  const hostView = rejoinedHost.room.players.find((p) => p.id === host.you.id);
+  assert.equal(hostView.hp, 50);
+  assert.equal(hostView.isHost, true);
+
+  // Pending reloads are rescheduled and complete on the restored host.
+  const guest2 = await connect(ctx2);
+  const reloaded = guest2.waitFor('combat:reloaded', (d) => d.playerId === guest.you.id, 4000);
+  const rejoinedGuest = await guest2.emit('room:rejoin', {
+    code: host.code,
+    playerId: guest.you.id,
+    token: guest.you.token,
+  });
+  assert.equal(rejoinedGuest.ok, true, JSON.stringify(rejoinedGuest));
+  const reloadDone = await reloaded;
+  assert.equal(reloadDone.ammo, 30);
+  // The restored match is fully playable: firing after the reload consumes from the full magazine.
+  await sleep(160);
+  const shot = await fire(guest2, host.you.id, 'torso', 0.9);
+  assert.equal(shot.ok, true, JSON.stringify(shot));
+  assert.equal(shot.ammo, 29);
+  assert.equal(shot.targetHp, 25);
+
+  // Tampered / malformed snapshots never crash and are safely normalised.
+  const ctx3 = await startServer(t, {
+    snapshot: {
+      v: 1,
+      rooms: [
+        null,
+        { code: 'bad' },
+        { code: 'ABC234', players: [] },
+        {
+          code: 'DEF567',
+          phase: 'playing',
+          match: null,
+          round: 'lots',
+          settings: { mode: 'weird', maxPlayers: 999, durationMs: 1, friendlyFire: 'yes' },
+          players: [{ id: 'x1', name: 'Ghost', connected: true, joinedAt: 1 }],
+        },
+      ],
+    },
+  });
+  assert.equal(ctx3.game.rooms.size, 1);
+  const normalised = ctx3.game.rooms.get('DEF567');
+  assert.equal(normalised.phase, 'lobby');
+  assert.equal(normalised.hostId, 'x1');
+  assert.equal(normalised.round, 0);
+  assert.equal(normalised.settings.mode, 'team');
+  assert.equal(normalised.settings.maxPlayers, 15);
+  assert.equal(normalised.settings.friendlyFire, true);
+  assert.equal(normalised.players.get('x1').hp, undefined);
+});

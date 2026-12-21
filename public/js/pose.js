@@ -4,9 +4,11 @@
    feed. Frames are never recorded, uploaded or stored.
    ═══════════════════════════════════════════════════════════ */
 
-const VISION_BUNDLE = '/vendor/mediapipe/vision_bundle.mjs';
-const WASM_PATH = '/vendor/mediapipe';
-const MODEL_PATH = '/models/pose_landmarker_lite.task';
+// Resolved against this module so the game also works from a sub-path
+// (for example GitHub Pages project sites) as well as the site root.
+const VISION_BUNDLE = new URL('../vendor/mediapipe/vision_bundle.mjs', import.meta.url).href;
+const WASM_PATH = new URL('../vendor/mediapipe/', import.meta.url).href.replace(/\/+$/, '');
+const MODEL_PATH = new URL('../models/pose_landmarker_lite.task', import.meta.url).href;
 
 const MAX_MISSED_FRAMES = 5;
 const MAX_TRACK_AGE_MS = 850;

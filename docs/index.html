@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#070b0f">
+  <meta name="description" content="REALITY STRIKE — a real-world, camera-AR multiplayer shooting game. Your surroundings are the battlefield.">
+  <title>REALITY STRIKE — Camera-AR Multiplayer</title>
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/base.css">
+  <link rel="stylesheet" href="./css/home.css">
+  <link rel="stylesheet" href="./css/lobby.css">
+  <link rel="stylesheet" href="./css/game.css">
+  <link rel="stylesheet" href="./css/overlays.css">
+</head>
+<body>
+  <div id="app" data-screen="home" data-connection="connecting">
+    <div class="ambient-bg" aria-hidden="true">
+      <div class="ambient-grid"></div>
+      <div class="ambient-glow glow-a"></div>
+      <div class="ambient-glow glow-b"></div>
+      <div class="ambient-noise"></div>
+    </div>
+
+    <!-- ══════════════════════════ HOME ══════════════════════════ -->
+    <section id="screen-home" class="screen home is-active" aria-label="REALITY STRIKE home">
+      <div class="home-grid">
+        <div class="home-main">
+          <header class="home-top">
+            <a class="brand" href="./" aria-label="REALITY STRIKE home">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none">
+                  <path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" stroke="currentColor" stroke-width="2"/>
+                  <path d="M24 10v28M12 17l24 14M36 17 12 31" stroke="currentColor" stroke-width="1.2" opacity=".35"/>
+                  <circle cx="24" cy="24" r="9" stroke="currentColor" stroke-width="2"/>
+                  <circle cx="24" cy="24" r="2.4" fill="currentColor"/>
+                  <path d="M24 11v6M24 31v6M11 24h6M31 24h6" stroke="currentColor" stroke-width="2"/>
+                </svg>
+              </span>
+              <span class="brand-copy">
+                <span class="brand-name">REALITY<span>STRIKE</span></span>
+                <span class="brand-sub">TACTICAL CAMERA-COMBAT SYSTEM</span>
+              </span>
+            </a>
+            <div class="home-status">
+              <span class="status-pill"><span class="pulse-dot"></span> SYSTEM ONLINE</span>
+              <span class="version">BUILD 1.0 / AR-CORE</span>
+            </div>
+          </header>
+
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-line"></span> CAMERA-AR MULTIPLAYER <span class="eyebrow-chip">LIVE</span></div>
+            <h1 class="hero-title">YOUR WORLD.<br><em>LOCKED &amp; LOADED.</em></h1>
+            <p class="hero-lede">Step into a live-fire arena built from your real surroundings. Your phone's camera becomes the battlefield. Your friends become the targets.</p>
+            <ul class="hero-chips" aria-label="Game features">
+              <li><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4V8Z"/><circle cx="12" cy="13" r="3.2"/></svg> LIVE CAMERA AR</li>
+              <li><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.8.4 5 2.8 5 5.8"/></svg> UP TO 15 OPERATORS</li>
+              <li><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.6 3.4 8.2 8 9 4.6-.8 8-4.4 8-9V6l-8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg> PRIVATE ROOMS</li>
+            </ul>
+          </div>
+
+          <div class="deploy-card" id="deploy-card">
+            <div class="deploy-card-head">
+              <div>
+                <span class="card-kicker">DEPLOYMENT CONSOLE</span>
+                <h2>ENTER THE OPERATION</h2>
+              </div>
+              <span class="clearance">CLEARANCE <b>ALPHA</b></span>
+            </div>
+
+            <div id="invite-banner" class="invite-banner" hidden>
+              <span class="invite-banner-icon">
+                <svg viewBox="0 0 24 24"><path d="M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 3h3v3h-3v-3Zm3-3h3v3h-3v-3Z"/></svg>
+              </span>
+              <div>
+                <strong>YOU'VE BEEN INVITED TO ROOM <span id="invite-banner-code">------</span></strong>
+                <p>Enter a callsign, then deploy into your squad's staging area.</p>
+              </div>
+            </div>
+
+            <label class="field-label" for="callsign-input">OPERATOR CALLSIGN</label>
+            <div class="input-row callsign-row">
+              <span class="input-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.5-3.8 3.3-6 7-6s6.5 2.2 7 6"/></svg>
+              </span>
+              <input id="callsign-input" class="text-input" type="text" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="e.g. VIPER-07" aria-label="Operator callsign">
+              <button id="btn-random-callsign" class="icon-ghost" type="button" title="Generate random callsign" aria-label="Generate random callsign">
+                <svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="15" r="1.2" fill="currentColor" stroke="none"/><circle cx="15" cy="9" r="1.2" fill="currentColor" stroke="none"/><circle cx="9" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </div>
+
+            <button id="btn-create" class="btn btn-primary btn-deploy" type="button">
+              <span class="btn-deploy-copy">
+                <strong>CREATE PRIVATE ROOM</strong>
+                <small>HOST A SQUAD · UP TO 15 OPERATORS</small>
+              </span>
+              <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+
+            <div class="or-divider"><span>OR JOIN WITH ROOM CODE</span></div>
+
+            <div class="join-row">
+              <div class="code-field">
+                <input id="room-code-input" class="code-input" type="text" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ROOM CODE" aria-label="Room code">
+                <span class="code-field-label">6-CHAR CODE</span>
+              </div>
+              <button id="btn-join" class="btn btn-secondary btn-join" type="button">
+                JOIN ROOM
+                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+
+            <p class="deploy-note">
+              <svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+              Camera access and on-device tracking require your explicit consent before every match. Nothing is recorded or uploaded.
+            </p>
+          </div>
+
+          <footer class="home-footer">
+            <div class="system-check" id="system-check" aria-label="Device compatibility"></div>
+            <div class="home-links">
+              <button type="button" class="link-btn" id="btn-how">HOW IT WORKS</button>
+              <button type="button" class="link-btn" id="btn-privacy">PRIVACY &amp; SAFETY</button>
+              <button type="button" class="link-btn" id="btn-about">FIELD MANUAL</button>
+            </div>
+          </footer>
+        </div>
+
+        <!-- Tactical showcase -->
+        <aside class="home-visual" aria-label="Tactical preview illustration">
+          <div class="preview-frame">
+            <div class="preview-topbar">
+              <span class="preview-live"><span class="pulse-dot"></span> TACTICAL PREVIEW</span>
+              <span class="preview-chan">OPTICAL CH 01</span>
+            </div>
+            <div class="preview-stage">
+              <svg class="preview-svg" viewBox="0 0 620 860" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Stylized illustration of a player detected through an AR reticle">
+                <defs>
+                  <linearGradient id="pvSky" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#131d24"/><stop offset=".55" stop-color="#1b262b"/><stop offset="1" stop-color="#0b1114"/>
+                  </linearGradient>
+                  <radialGradient id="pvLight" cx=".2" cy=".18" r=".8">
+                    <stop offset="0" stop-color="#ffb066" stop-opacity=".42"/><stop offset=".5" stop-color="#ff8a3c" stop-opacity=".08"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/>
+                  </radialGradient>
+                  <linearGradient id="pvFloor" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" stop-color="#172126"/><stop offset="1" stop-color="#070b0d"/>
+                  </linearGradient>
+                  <linearGradient id="pvBody" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stop-color="#394851"/><stop offset=".55" stop-color="#222d34"/><stop offset="1" stop-color="#12181c"/>
+                  </linearGradient>
+                  <linearGradient id="pvBodyRim" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#ffac6a" stop-opacity=".95"/><stop offset=".45" stop-color="#ff8a3c" stop-opacity=".15"/><stop offset="1" stop-color="#ff8a3c" stop-opacity="0"/>
+                  </linearGradient>
+                  <linearGradient id="pvBlue" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0" stop-color="#4db6ff" stop-opacity=".9"/><stop offset="1" stop-color="#4db6ff" stop-opacity="0"/>
+                  </linearGradient>
+                  <pattern id="pvGrid" width="42" height="42" patternUnits="userSpaceOnUse">
+                    <path d="M42 0H0V42" fill="none" stroke="#7ea1ad" stroke-opacity=".09"/>
+                  </pattern>
+                  <filter id="pvBlur"><feGaussianBlur stdDeviation="12"/></filter>
+                </defs>
+                <rect width="620" height="860" fill="url(#pvSky)"/>
+                <!-- far architecture -->
+                <path d="M0 250 140 170v310H0V250Zm430-95 190 125v220H430V155Z" fill="#0c1418"/>
+                <path d="M62 400V248l112-68v220H62Z" fill="#142026"/>
+                <path d="M486 478V268l104 70v140H486Z" fill="#131e23"/>
+                <path d="M72 264h88M72 300h88M72 336h88M498 290h80M498 328h80M498 366h80" stroke="#25373f" stroke-width="2"/>
+                <!-- light shafts -->
+                <path d="M60 0h170L120 520H0L60 0Z" fill="#ffb066" opacity=".07"/>
+                <rect width="620" height="860" fill="url(#pvLight)"/>
+                <!-- pillars -->
+                <path d="M150 150h54v440h-54z" fill="#101a1f"/>
+                <path d="M204 150h8v440h-8z" fill="#ff9d57" opacity=".25"/>
+                <path d="M430 130h40v460h-40z" fill="#0d1519"/>
+                <path d="M470 130h5v460h-5z" fill="#7fb6c9" opacity=".16"/>
+                <!-- floor -->
+                <path d="M0 590h620v270H0z" fill="url(#pvFloor)"/>
+                <path d="M0 590h620v270H0z" fill="url(#pvGrid)"/>
+                <path d="M0 590 120 430h380l120 160" fill="none" stroke="#2f444d" stroke-width="2"/>
+                <path d="M310 590v270M170 590 70 860M450 590l100 270" stroke="#2a3e46" stroke-width="2" opacity=".65"/>
+                <!-- crate scenery -->
+                <g opacity=".9">
+                  <path d="M34 520h104v140H34z" fill="#18242a" stroke="#2c3e46"/>
+                  <path d="M34 520 84 488h104v140l-50 32" fill="#1d2b31" stroke="#2c3e46"/>
+                  <path d="M62 528h48M62 548h48" stroke="#3d5660" stroke-width="3"/>
+                  <path d="M480 548h112v150H480z" fill="#141f24" stroke="#283a42"/>
+                  <path d="M480 548h112v20H480z" fill="#ff8a3c" opacity=".5"/>
+                  <path d="M494 588h84M494 610h60" stroke="#334a54" stroke-width="3"/>
+                </g>
+                <!-- target shadow -->
+                <ellipse cx="322" cy="752" rx="118" ry="18" fill="#000" opacity=".55" filter="url(#pvBlur)"/>
+                <!-- target silhouette -->
+                <g transform="translate(240 250)">
+                  <!-- legs -->
+                  <path d="M44 290c1 46-4 118-12 186-2 16 2 28 16 28 15 0 24-10 25-28 4-58 10-114 19-160 8 46 15 102 19 160 2 18 11 28 26 28 14 0 18-12 16-28-8-68-12-140-11-186H44Z" fill="url(#pvBody)"/>
+                  <path d="M86 320c0 50 3 104 9 154M130 320c-1 50-5 104-11 154" stroke="#0c1216" stroke-width="4" opacity=".6" fill="none"/>
+                  <!-- torso -->
+                  <path d="M40 96c10-16 34-25 64-25h30c30 0 54 9 64 25 14 24 18 64 12 112-4 32-10 70-16 96-28 10-60 15-86 15s-58-5-86-15c-6-26-12-64-16-96-6-48-2-88 12-112h22Z" fill="url(#pvBody)"/>
+                  <!-- rim light -->
+                  <path d="M40 96c10-16 34-25 64-25h8c-22 26-30 74-24 130 5 48 14 92 20 108-18-3-34-7-48-11-6-26-12-64-16-96-6-48-2-88 12-112Z" fill="url(#pvBodyRim)"/>
+                  <!-- arms -->
+                  <path d="M40 94c-18 12-26 34-30 66-6 42-8 88-4 128 2 12 8 18 18 18 10 0 15-6 15-18 0-44 4-92 14-134" fill="#25323a" stroke="#11181c" stroke-width="3"/>
+                  <path d="M190 94c18 12 26 34 30 66 6 42 8 88 4 128-2 12-8 18-18 18-10 0-15-6-15-18 0-44-4-92-14-134" fill="#1d282e" stroke="#11181c" stroke-width="3"/>
+                  <!-- harness / vest seams -->
+                  <path d="M60 108c34 16 86 16 130 0M52 190c44 20 102 20 146 0M80 222c26 10 66 10 92 0" fill="none" stroke="#0e1519" stroke-width="5" opacity=".7"/>
+                  <path d="M156 112c4 52 2 108-4 158" fill="none" stroke="#ff8a3c" stroke-width="2.5" opacity=".55"/>
+                  <rect x="138" y="130" width="32" height="38" rx="4" fill="#ff7a2f" opacity=".92"/>
+                  <path d="M146 142h16M146 150h16M146 158h10" stroke="#1a1310" stroke-width="2.4"/>
+                  <path d="M46 182c8 18 10 44 8 72" fill="none" stroke="#4db6ff" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+                  <!-- neck + head -->
+                  <rect x="103" y="50" width="36" height="34" rx="12" fill="#2b363d"/>
+                  <path d="M86 18c2-22 20-34 46-30 22 3 34 18 32 40-1 14-5 26-12 36-6 9-16 16-26 16-12 0-24-6-32-18-8-11-10-28-8-44Z" fill="#3a464d"/>
+                  <path d="M92 18c8-16 28-24 54-18-8 4-16 12-20 24-4 14-4 28-6 42-10-4-18-12-24-22-4-8-5-18-4-26Z" fill="#151e23"/>
+                  <path d="M118 32h30v11c0 12-7 19-15 19s-15-7-15-19V32Z" fill="#0e161a"/>
+                  <path d="M122 37h22" stroke="#ff9d57" stroke-width="2.4" opacity=".8"/>
+                  <path d="M98 8c22-14 50-14 72 10" fill="none" stroke="#ff9d57" stroke-width="3" opacity=".5"/>
+                </g>
+                <!-- scan line overlay -->
+                <rect width="620" height="860" fill="url(#pvGrid)" opacity=".35"/>
+              </svg>
+
+              <!-- AR overlays over preview -->
+              <div class="pv-reticle" aria-hidden="true">
+                <span class="pv-corner c1"></span><span class="pv-corner c2"></span><span class="pv-corner c3"></span><span class="pv-corner c4"></span>
+                <span class="pv-dot"></span>
+              </div>
+              <div class="pv-zone pv-zone-head" aria-hidden="true"><span>HEAD · +50</span></div>
+              <div class="pv-zone pv-zone-torso" aria-hidden="true"><span>TORSO · +25</span></div>
+              <div class="pv-zone pv-zone-legs" aria-hidden="true"><span>LEGS · +15</span></div>
+              <div class="pv-tag" aria-hidden="true">
+                <span class="pv-tag-team">R</span>
+                <div class="pv-tag-copy"><strong>VIPER_07</strong><small>HOSTILE · 65 HP</small></div>
+                <div class="pv-hp"><i style="width:65%"></i></div>
+              </div>
+              <div class="pv-scan" aria-hidden="true"></div>
+              <div class="pv-confirm" aria-hidden="true"><span>HIT CONFIRMED</span><b>+50</b></div>
+            </div>
+            <div class="preview-bottombar">
+              <div class="pv-stat"><small>TARGETS IN VIEW</small><b>01</b></div>
+              <div class="pv-stat"><small>LOCK STATE</small><b class="accent">TRACKING</b></div>
+              <div class="pv-stat"><small>MODE</small><b>TEAM BATTLE</b></div>
+              <div class="pv-disclaimer">ILLUSTRATIVE PREVIEW — ACTUAL GAMEPLAY USES YOUR LIVE CAMERA</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ══════════════════════════ LOBBY ══════════════════════════ -->
+    <section id="screen-lobby" class="screen lobby" aria-label="Staging area lobby">
+      <header class="lobby-topbar">
+        <div class="brand brand-compact">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 48 48" fill="none">
+              <path d="M24 3 43 14v20L24 45 5 34V14L24 3Z" stroke="currentColor" stroke-width="2"/>
+              <circle cx="24" cy="24" r="9" stroke="currentColor" stroke-width="2"/>
+              <circle cx="24" cy="24" r="2.4" fill="currentColor"/>
+              <path d="M24 11v6M24 31v6M11 24h6M31 24h6" stroke="currentColor" stroke-width="2"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <span class="brand-name">REALITY<span>STRIKE</span></span>
+            <span class="brand-sub">STAGING AREA</span>
+          </span>
+        </div>
+        <div class="lobby-crumb">
+          <span class="pulse-dot"></span> OPERATION LIVE <span class="crumb-sep">/</span> <span id="lobby-phase-label">LOBBY</span>
+        </div>
+        <div class="lobby-top-actions">
+          <span class="connection-pill" id="lobby-connection"><span class="pulse-dot"></span> CONNECTED</span>
+          <button type="button" id="btn-leave-lobby" class="btn btn-ghost-danger btn-sm">
+            <svg viewBox="0 0 24 24"><path d="M10 5H5v14h5M14 8l4 4-4 4M18 12H9"/></svg> LEAVE ROOM
+          </button>
+        </div>
+      </header>
+
+      <main class="lobby-layout">
+        <div class="lobby-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> OPERATION BRIEFING</div>
+            <h1 class="screen-title">STAGING <em>AREA</em></h1>
+          </div>
+          <div class="room-code-box">
+            <div class="room-code-copy">
+              <span>ROOM CODE</span>
+              <strong id="lobby-code">------</strong>
+            </div>
+            <button type="button" id="btn-copy-code" class="btn btn-secondary btn-sm">
+              <svg viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V4h11v1"/></svg> COPY CODE
+            </button>
+          </div>
+        </div>
+
+        <div class="lobby-main">
+          <section class="panel roster-panel" aria-labelledby="roster-title">
+            <div class="panel-head">
+              <h2 id="roster-title"><span class="panel-index">01</span> OPERATORS <span class="count-tag" id="roster-count">1 / 8</span></h2>
+              <div class="team-legend" id="roster-legend">
+                <span class="legend-item legend-red"><i></i> RED <b id="legend-red-count">0</b></span>
+                <span class="legend-item legend-blue"><i></i> BLUE <b id="legend-blue-count">0</b></span>
+              </div>
+            </div>
+            <div class="roster-progress" aria-hidden="true"><i id="roster-progress-fill"></i></div>
+            <div id="lobby-roster" class="roster-list" aria-live="polite"></div>
+            <div class="roster-foot">
+              <span class="roster-foot-item"><span class="leg-dot leg-ready"></span> READY</span>
+              <span class="roster-foot-item"><span class="leg-dot leg-standby"></span> STANDBY</span>
+              <span class="roster-foot-item"><span class="leg-dot leg-offline"></span> LINK LOST</span>
+              <span class="roster-foot-hint" id="roster-hint">Waiting for operators…</span>
+            </div>
+          </section>
+
+          <section class="panel invite-panel" aria-labelledby="invite-title">
+            <div class="panel-head">
+              <h2 id="invite-title"><span class="panel-index">02</span> DEPLOYMENT QR</h2>
+              <span class="tag tag-accent">SCAN TO JOIN</span>
+            </div>
+            <div class="invite-body">
+              <div class="qr-wrap">
+                <div class="qr-frame">
+                  <img id="lobby-qr" alt="QR code containing the room invite link" width="220" height="220">
+                  <span class="qr-corner qc1"></span><span class="qr-corner qc2"></span><span class="qr-corner qc3"></span><span class="qr-corner qc4"></span>
+                </div>
+                <p class="qr-caption">Point a phone camera at the code to open this room. Each operator needs their own phone and HTTPS access.</p>
+              </div>
+              <div class="invite-controls">
+                <label class="field-label" for="lobby-invite-url">INVITE LINK</label>
+                <div class="invite-link-row">
+                  <input id="lobby-invite-url" class="text-input text-input-mono" type="text" readonly aria-label="Invite link">
+                  <button type="button" id="btn-copy-invite" class="btn btn-secondary btn-sm">COPY</button>
+                </div>
+                <button type="button" id="btn-share-invite" class="btn btn-secondary btn-block">
+                  <svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.5M8.2 13.2l7.6 4.5"/></svg> SHARE INVITE
+                </button>
+                <div class="invite-safety">
+                  <svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.6 3.4 8.2 8 9 4.6-.8 8-4.4 8-9V6l-8-3Z"/><path d="m8.5 12 2.3 2.3 4.7-4.8"/></svg>
+                  <p><strong>PRIVATE &amp; LOCAL.</strong> Only operators with this code can enter. Camera frames are processed on each device and never leave it.</p>
+                </div>
+                <div class="https-tip" id="https-tip" hidden>
+                  <strong>PHONE CAN'T OPEN THE QR LINK?</strong>
+                  <p>Browsers only allow camera access on HTTPS or localhost. Open the secure https:// link shared by your host and accept the certificate warning once per phone if prompted.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="lobby-side">
+          <section class="panel setup-panel" aria-labelledby="setup-title">
+            <div class="panel-head">
+              <h2 id="setup-title"><span class="panel-index">03</span> MISSION SETUP</h2>
+              <span class="tag" id="host-pill">HOST CONTROLS</span>
+            </div>
+
+            <div class="field-group">
+              <label class="field-label">GAME MODE</label>
+              <div class="mode-picker" id="lobby-mode-picker" role="group" aria-label="Game mode">
+                <button type="button" class="mode-btn is-active" data-mode="team">
+                  <span class="mode-icon"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.6 3.4 8.2 8 9 4.6-.8 8-4.4 8-9V6l-8-3Z"/><path d="M12 8v8M8 12h8"/></svg></span>
+                  <span class="mode-copy"><strong>TEAM BATTLE</strong><small>Red vs Blue · most survivors wins</small></span>
+                  <span class="mode-radio"></span>
+                </button>
+                <button type="button" class="mode-btn" data-mode="ffa">
+                  <span class="mode-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.4"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></span>
+                  <span class="mode-copy"><strong>FREE-FOR-ALL</strong><small>Every operator for themselves · last one standing</small></span>
+                  <span class="mode-radio"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="setup-grid">
+              <div class="field-group">
+                <label class="field-label" for="cap-value">MAX OPERATORS</label>
+                <div class="stepper" id="cap-stepper">
+                  <button type="button" id="cap-minus" aria-label="Decrease max operators">−</button>
+                  <output id="cap-value" for="cap-minus cap-plus">8</output>
+                  <button type="button" id="cap-plus" aria-label="Increase max operators">+</button>
+                </div>
+                <small class="field-help" id="cap-help">Host chooses 2–15 operators.</small>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="lobby-duration">MATCH TIMER</label>
+                <div class="select-wrap">
+                  <select id="lobby-duration" class="select-input" aria-label="Match timer"></select>
+                </div>
+                <small class="field-help">Match clock is authoritative for every operator.</small>
+              </div>
+            </div>
+
+            <div class="friendly-row" id="friendly-row">
+              <div class="friendly-copy">
+                <label class="field-label" for="friendly-toggle">FRIENDLY FIRE</label>
+                <small>Allow teammates to damage each other</small>
+              </div>
+              <button type="button" id="friendly-toggle" class="switch" role="switch" aria-checked="false" aria-label="Friendly fire">
+                <span class="switch-knob"></span><span class="switch-text">OFF</span>
+              </button>
+            </div>
+
+            <div class="field-group team-box" id="lobby-team-box">
+              <label class="field-label">YOUR TEAM <small>— choose before the match starts</small></label>
+              <div class="team-picker" role="group" aria-label="Choose your team">
+                <button type="button" class="team-btn team-red" data-team="red"><span class="team-letter">R</span><span class="team-copy"><strong>RED TEAM</strong><small><b id="team-count-red">0</b> operators</small></span><span class="team-check"></span></button>
+                <button type="button" class="team-btn team-blue" data-team="blue"><span class="team-letter">B</span><span class="team-copy"><strong>BLUE TEAM</strong><small><b id="team-count-blue">0</b> operators</small></span><span class="team-check"></span></button>
+              </div>
+            </div>
+
+            <div class="ffa-note" id="ffa-note" hidden>
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.2"/></svg>
+              <p><strong>FREE-FOR-ALL ACTIVE.</strong> Teams are ignored. Every other operator is a valid target and the last one standing wins.</p>
+            </div>
+
+            <div class="lobby-actions">
+              <button type="button" id="btn-ready" class="btn btn-secondary btn-ready"><span class="ready-indicator"></span><span id="btn-ready-label">MARK READY</span></button>
+              <button type="button" id="btn-start" class="btn btn-primary btn-start" disabled>
+                <span class="btn-start-copy"><strong id="btn-start-label">START MATCH</strong><small id="btn-start-hint">2+ OPERATORS REQUIRED</small></span>
+                <svg class="btn-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+            </div>
+            <p class="host-note" id="lobby-host-note"></p>
+          </section>
+
+          <section class="panel briefing-panel" aria-labelledby="brief-title">
+            <div class="panel-head">
+              <h2 id="brief-title"><span class="panel-index">04</span> MISSION BRIEF</h2>
+              <span class="tag">HOW IT WORKS</span>
+            </div>
+            <ol class="brief-list">
+              <li><span class="brief-num">01</span><div><strong>YOUR CAMERA IS THE BATTLEFIELD</strong><p>Hold your phone up and pan across the real room. Walls, furniture and scenery are never targets.</p></div></li>
+              <li><span class="brief-num">02</span><div><strong>SENTINEL VISION TRACKS OPERATORS</strong><p>On-device pose AI finds real people and maps head, torso and leg zones in real time. Nothing is uploaded.</p></div></li>
+              <li><span class="brief-num">03</span><div><strong>CONSENT FIRST, THEN COMBAT</strong><p>When the host starts the match, every operator confirms camera and tracking consent before the feed begins.</p></div></li>
+            </ol>
+          </section>
+        </aside>
+      </main>
+    </section>
+
+    <!-- ══════════════════════════ GAME ══════════════════════════ -->
+    <section id="screen-game" class="screen game" aria-label="Live match">
+      <div id="camera-stage" class="camera-stage">
+        <video id="camera-video" class="camera-video" playsinline muted autoplay></video>
+        <canvas id="sim-canvas" class="sim-canvas" hidden></canvas>
+        <div class="feed-grade" aria-hidden="true"></div>
+        <canvas id="ar-canvas" class="ar-canvas" aria-hidden="true"></canvas>
+        <div id="sim-badge" class="sim-badge" hidden><span class="sim-dot"></span> SIMULATION FEED · CAMERA NOT ACTIVE · DRAG TO AIM</div>
+      </div>
+      <div id="damage-vignette" class="damage-vignette" aria-hidden="true"></div>
+      <div id="low-health-vignette" class="low-health-vignette" aria-hidden="true"></div>
+
+      <header class="game-top">
+        <div class="hud-cluster top-left">
+          <div class="match-chip">
+            <span class="pulse-dot"></span>
+            <span id="hud-mode">TEAM BATTLE</span>
+            <span class="chip-sep">/</span>
+            <span id="hud-room">------</span>
+          </div>
+        </div>
+        <div class="timer-block">
+          <span class="timer-label">TIME REMAINING</span>
+          <div id="hud-timer" class="timer">03:00</div>
+        </div>
+        <div class="hud-cluster top-right">
+          <div class="alive-chip"><span id="hud-alive">0</span><small>ALIVE</small></div>
+          <button type="button" id="btn-settings" class="icon-btn hud-btn" aria-label="Field settings" title="Field settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.55 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="game-subtop">
+        <div id="hud-scoreboard" class="scoreboard" aria-label="Team status"></div>
+        <div class="vision-chip" id="vision-chip" data-state="loading">
+          <span class="vision-dot"></span>
+          <span id="vision-label">SENTINEL VISION · STARTING</span>
+          <span id="vision-fps" class="vision-fps"></span>
+        </div>
+        <div id="kill-feed" class="kill-feed" aria-live="polite"></div>
+      </div>
+
+      <div id="host-controls" class="host-controls" hidden>
+        <span class="host-label">HOST</span>
+        <button type="button" id="btn-pause" class="mini-ctrl">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg><span id="btn-pause-label">PAUSE</span>
+        </button>
+        <button type="button" id="btn-end" class="mini-ctrl mini-ctrl-danger">
+          <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg>END
+        </button>
+      </div>
+
+      <div id="reticle" class="reticle" data-state="idle" aria-hidden="true">
+        <span class="ret-ring"></span>
+        <span class="ret-corner rc-tl"></span><span class="ret-corner rc-tr"></span><span class="ret-corner rc-bl"></span><span class="ret-corner rc-br"></span>
+        <span class="ret-tick rt-n"></span><span class="ret-tick rt-e"></span><span class="ret-tick rt-s"></span><span class="ret-tick rt-w"></span>
+        <span class="ret-dot"></span>
+      </div>
+      <div id="reticle-label" class="reticle-label" data-state="idle">SCANNING FOR TARGETS</div>
+      <div id="confirm-banner" class="confirm-banner" aria-live="polite"></div>
+
+      <footer class="game-bottom">
+        <div class="own-status glass" id="own-status">
+          <div class="own-head">
+            <span id="own-team-badge" class="team-badge">R</span>
+            <span id="own-name" class="own-name">OPERATOR</span>
+            <span id="own-status-tag" class="own-tag">ACTIVE</span>
+          </div>
+          <div class="hp-row">
+            <span class="hp-icon" aria-hidden="true">+</span>
+            <div class="hp-track"><div id="own-hp-fill" class="hp-fill" style="width:100%"></div></div>
+            <span id="own-hp-num" class="hp-num">100</span>
+          </div>
+          <div class="own-sub">
+            <span>VITAL SIGNS <b id="own-vital">STABLE</b></span>
+            <span id="own-kills">0 KILLS</span>
+          </div>
+        </div>
+
+        <div class="weapon-dock glass" id="weapon-dock">
+          <div class="weapon-select" id="weapon-select" role="tablist" aria-label="Select weapon"></div>
+          <div class="weapon-readout">
+            <div class="weapon-info">
+              <span id="weapon-class" class="weapon-class">ASSAULT RIFLE</span>
+              <strong id="weapon-name" class="weapon-name">MK-7 CARBINE</strong>
+              <span id="weapon-damage-hint" class="weapon-damage">HEAD 50 · BODY 25 · LEG 15</span>
+            </div>
+            <div class="ammo-block" aria-live="polite">
+              <div class="ammo-numbers"><span id="ammo-current" class="ammo-current">30</span><span class="ammo-sep">/</span><span id="ammo-mag" class="ammo-mag">30</span></div>
+              <div class="ammo-meta"><span>ROUNDS</span><div class="ammo-bar"><i id="ammo-bar-fill"></i></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="fire-controls">
+          <button type="button" id="btn-reload" class="reload-btn" aria-label="Reload weapon">
+            <svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>
+            <span id="reload-label">RELOAD</span>
+            <small class="reload-key">R</small>
+            <span class="reload-progress" id="reload-progress"></span>
+          </button>
+          <div class="fire-wrap">
+            <span class="fire-arc" aria-hidden="true"></span>
+            <button type="button" id="btn-fire" class="fire-btn" aria-label="Fire virtual weapon">
+              <span class="fire-core">
+                <svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="7.5"/><circle cx="16" cy="16" r="2"/><path d="M16 2v8M16 22v8M2 16h8M22 16h8"/></svg>
+              </span>
+              <span class="fire-label">FIRE</span>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+      <!-- pause overlay -->
+      <div id="paused-overlay" class="paused-overlay" hidden>
+        <div class="paused-card">
+          <span class="paused-icon"><svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14"/></svg></span>
+          <div class="eyebrow"><span class="eyebrow-line"></span> OPERATION FROZEN</div>
+          <h2>MATCH <em>PAUSED</em></h2>
+          <p id="paused-copy">The host has paused the operation. The clock is frozen and weapons are safed. Your live camera feed stays active.</p>
+          <div class="paused-timer"><small>TIME BANKED</small><b id="paused-timer">03:00</b></div>
+          <div class="paused-actions" id="paused-actions"></div>
+        </div>
+      </div>
+
+      <!-- eliminated overlay -->
+      <div id="eliminated-overlay" class="eliminated-overlay" hidden aria-live="assertive">
+        <div class="elim-flash">
+          <span class="elim-skull">
+            <svg viewBox="0 0 64 64"><path d="M32 5C19 5 10 14 10 27c0 8 4 13 9 17v8c0 4 3 7 7 7h12c4 0 7-3 7-7v-8c5-4 9-9 9-17C54 14 45 5 32 5Z"/><circle cx="23" cy="28" r="5"/><circle cx="41" cy="28" r="5"/><path d="M32 34v7M26 46v8M38 46v8"/></svg>
+          </span>
+          <span class="elim-kicker">OPERATOR DOWN</span>
+          <h2>ELIMINATED</h2>
+          <p id="elim-by">You were eliminated.</p>
+        </div>
+        <div class="down-banner">
+          <span class="down-dot"></span>
+          <span><strong>SPECTATING LIVE FEED</strong> · You cannot fire this round</span>
+          <span id="down-round-stats"></span>
+        </div>
+      </div>
+
+      <!-- results overlay -->
+      <div id="results-overlay" class="results-overlay" hidden>
+        <div class="results-shell" id="results-shell"></div>
+      </div>
+
+      <div id="game-disconnect" class="game-disconnect" hidden>
+        <span class="spinner"></span> CONNECTION LOST — REESTABLISHING UPLINK…
+      </div>
+    </section>
+
+    <div id="modal-root"></div>
+    <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+  </div>
+
+  <script src="./vendor/peerjs.min.js"></script>
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

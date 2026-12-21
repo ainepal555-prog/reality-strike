@@ -271,6 +271,28 @@ function createGameServer(io, options = {}) {
     }
   }
 
+  /** Schedule or re-schedule the completion of a player's reload. */
+  function scheduleReloadCompletion(room, player, expectedWeapon, reloadEndsAt) {
+    clearReloadTimer(room, player.id);
+    const delay = Math.max(0, reloadEndsAt - Date.now()) + 10;
+    const timer = setTimeout(() => {
+      room.reloadTimers.delete(player.id);
+      if (!rooms.has(room.code)) return;
+      if (room.phase !== 'playing' && room.phase !== 'paused') return;
+      const p = room.players.get(player.id);
+      if (!p || !p.alive || p.weaponId !== expectedWeapon || p.reloadEndsAt !== reloadEndsAt) return;
+      p.ammo = WEAPONS[expectedWeapon].mag;
+      p.reloadEndsAt = null;
+      io.to(room.code).emit('combat:reloaded', {
+        playerId: p.id,
+        weaponId: expectedWeapon,
+        ammo: p.ammo,
+        serverNow: Date.now(),
+      });
+    }, delay);
+    room.reloadTimers.set(player.id, timer);
+  }
+
   function clearRoomTimers(room) {
     for (const timer of room.reloadTimers.values()) clearTimeout(timer);
     room.reloadTimers.clear();
@@ -708,6 +730,136 @@ function createGameServer(io, options = {}) {
   if (typeof tickTimer.unref === 'function') tickTimer.unref();
 
   // ---------------------------------------------------------------------------
+  // Snapshot persistence
+  // Used by the browser-hosted static build: the host page can serialize the
+  // authoritative rooms and restore them after a reload. Never used by the
+  // Node server (options.snapshot defaults to null).
+  // ---------------------------------------------------------------------------
+
+  function exportSnapshot() {
+    const snapshotRooms = [];
+    for (const room of rooms.values()) {
+      snapshotRooms.push({
+        code: room.code,
+        hostId: room.hostId,
+        createdAt: room.createdAt,
+        updatedAt: room.updatedAt,
+        phase: room.phase,
+        settings: { ...room.settings },
+        round: room.round,
+        inviteUrl: room.inviteUrl || null,
+        players: [...room.players.values()].map((p) => ({
+          id: p.id,
+          token: p.token,
+          name: p.name,
+          color: p.color,
+          team: p.team,
+          ready: !!p.ready,
+          connected: !!p.connected,
+          socketId: null,
+          joinedAt: p.joinedAt,
+          hp: p.hp,
+          alive: !!p.alive,
+          weaponId: p.weaponId,
+          ammo: p.ammo,
+          reloadEndsAt: p.reloadEndsAt || null,
+          lastShotAt: p.lastShotAt || 0,
+          eliminatedBy: p.eliminatedBy || null,
+          eliminatedAt: p.eliminatedAt || null,
+          stats: { ...p.stats },
+        })),
+        match: room.match
+          ? {
+              startedAt: room.match.startedAt,
+              endsAt: room.match.endsAt,
+              remainingMs: room.match.remainingMs,
+              feed: room.match.feed.map((f) => ({ ...f })),
+            }
+          : null,
+        results: room.results || null,
+      });
+    }
+    return { v: 1, savedAt: Date.now(), rooms: snapshotRooms };
+  }
+
+  function restoreSnapshot(snapshot) {
+    if (!snapshot || snapshot.v !== 1 || !Array.isArray(snapshot.rooms)) return;
+    const now = Date.now();
+    for (const raw of snapshot.rooms) {
+      if (!raw || typeof raw.code !== 'string' || !/^[A-Z0-9]{6}$/.test(raw.code)) continue;
+      const players = new Map();
+      for (const rp of Array.isArray(raw.players) ? raw.players : []) {
+        if (!rp || typeof rp.id !== 'string' || typeof rp.name !== 'string' || !rp.id) continue;
+        players.set(rp.id, {
+          ...rp,
+          token: typeof rp.token === 'string' ? rp.token : '',
+          stats: { kills: 0, deaths: 0, damage: 0, headshots: 0, shots: 0, hits: 0, score: 0, ...(rp.stats || {}) },
+          socketId: null,
+          connected: !!rp.connected,
+        });
+      }
+      if (!players.size) continue;
+      const rawSettings = raw.settings && typeof raw.settings === 'object' ? raw.settings : {};
+      const settings = {
+        mode: rawSettings.mode === 'ffa' ? 'ffa' : 'team',
+        maxPlayers: Math.max(
+          LIMITS.MIN_PLAYERS,
+          Math.min(LIMITS.MAX_PLAYERS, Number(rawSettings.maxPlayers) || LIMITS.DEFAULT_MAX_PLAYERS),
+        ),
+        friendlyFire: !!rawSettings.friendlyFire,
+        durationMs: config.allowedDurationsMs.includes(Number(rawSettings.durationMs))
+          ? Number(rawSettings.durationMs)
+          : LIMITS.DEFAULT_DURATION_MS,
+      };
+      const match = raw.match && typeof raw.match === 'object'
+        ? {
+            startedAt: Number(raw.match.startedAt) || now,
+            endsAt: Number(raw.match.endsAt) || null,
+            remainingMs: Number(raw.match.remainingMs) || 0,
+            feed: Array.isArray(raw.match.feed) ? raw.match.feed.slice(-20) : [],
+          }
+        : null;
+      let phase = ['lobby', 'playing', 'paused', 'results'].includes(raw.phase) ? raw.phase : 'lobby';
+      if (phase === 'playing' && (!match || !match.endsAt)) phase = 'lobby';
+      if (phase === 'paused' && !match) phase = 'lobby';
+      if (phase === 'results' && (!raw.results || typeof raw.results !== 'object')) phase = 'lobby';
+      const ordered = [...players.values()].sort((a, b) => (a.joinedAt || 0) - (b.joinedAt || 0));
+      const room = {
+        code: raw.code,
+        hostId: players.has(raw.hostId) ? raw.hostId : (ordered[0] ? ordered[0].id : null),
+        createdAt: Number(raw.createdAt) || now,
+        updatedAt: now,
+        phase,
+        settings,
+        players,
+        match: phase === 'lobby' ? null : match,
+        results: phase === 'results' ? raw.results : null,
+        round: Number.isInteger(raw.round) ? raw.round : 0,
+        reloadTimers: new Map(),
+        inviteUrl: typeof raw.inviteUrl === 'string' ? raw.inviteUrl : null,
+        qrDataUrl: null,
+      };
+      rooms.set(room.code, room);
+      if (room.phase === 'playing' || room.phase === 'paused') {
+        for (const p of players.values()) {
+          if (p.reloadEndsAt && p.reloadEndsAt > now && WEAPONS[p.weaponId]) {
+            scheduleReloadCompletion(room, p, p.weaponId, p.reloadEndsAt);
+          } else if (p.reloadEndsAt) {
+            const weapon = WEAPONS[p.weaponId] || WEAPONS[DEFAULT_WEAPON];
+            p.ammo = weapon.mag;
+            p.reloadEndsAt = null;
+          }
+        }
+      } else {
+        for (const p of players.values()) p.reloadEndsAt = null;
+      }
+    }
+    if (rooms.size > 0) tick();
+  }
+
+  if (options.snapshot) restoreSnapshot(options.snapshot);
+
+  // ---------------------------------------------------------------------------
   // Combat
   // ---------------------------------------------------------------------------
 
@@ -765,22 +917,7 @@ function createGameServer(io, options = {}) {
     player.reloadEndsAt = reloadEndsAt;
     clearReloadTimer(room, player.id);
     const expectedWeapon = player.weaponId;
-    const timer = setTimeout(() => {
-      room.reloadTimers.delete(player.id);
-      if (!rooms.has(room.code)) return;
-      if (room.phase !== 'playing' && room.phase !== 'paused') return;
-      const p = room.players.get(player.id);
-      if (!p || !p.alive || p.weaponId !== expectedWeapon || p.reloadEndsAt !== reloadEndsAt) return;
-      p.ammo = WEAPONS[expectedWeapon].mag;
-      p.reloadEndsAt = null;
-      io.to(room.code).emit('combat:reloaded', {
-        playerId: p.id,
-        weaponId: expectedWeapon,
-        ammo: p.ammo,
-        serverNow: Date.now(),
-      });
-    }, weapon.reloadMs + 10);
-    room.reloadTimers.set(player.id, timer);
+    scheduleReloadCompletion(room, player, expectedWeapon, reloadEndsAt);
     io.to(room.code).emit('combat:reload', {
       playerId: player.id,
       weaponId: expectedWeapon,
@@ -1248,6 +1385,8 @@ function createGameServer(io, options = {}) {
     dispose,
     tick,
     buildState,
+    exportSnapshot,
+    restoreSnapshot,
     getStats() {
       let players = 0;
       for (const room of rooms.values()) players += room.players.size;
