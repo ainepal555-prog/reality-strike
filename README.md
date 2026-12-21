@@ -10,12 +10,14 @@
 
 | | |
 |---|---|
-| **Public URL** | `__PUBLIC_URL__` *(Cloudflare quick tunnel — live while this machine is running it)* |
+| **Public URL** | https://middle-correction-sing-massachusetts.trycloudflare.com *(Cloudflare quick tunnel — live while this machine is running it)* |
 | **Source code** | https://github.com/ainepal555-prog/reality-strike |
 
 Camera access requires **HTTPS** — the public URL is HTTPS, so phones can use their real cameras there. Without a camera (or on desktop), the game offers a clearly labelled **Simulation Feed (test mode)** after the consent dialog so you can still test rooms, aiming and combat rules.
 
-> The public URL is an ephemeral tunnel to the Node server running on the developer's machine. To host it permanently, deploy this repo to any Node-friendly host (see [Deploying](#deploying-as-a-permanent-web-app)).
+> The public URL is an ephemeral Cloudflare Quick Tunnel (`trycloudflare.com`) to the Node server running on the developer's machine. It is live only while that machine, the tunnel and the server stay running — if it stops, anyone can still clone this repo and run or deploy it. To host it permanently, deploy this repo to any Node-friendly host (see [Deploying](#deploying-as-a-permanent-web-app)).
+>
+> To re-open a public tunnel yourself: start a second instance with `PORT=3100 HTTPS=0 PUBLIC_URL=https://<your-tunnel-host> npm start`, run `cloudflared tunnel --url http://localhost:3100`, and use the `https://…trycloudflare.com` host it prints.
 
 ---
 

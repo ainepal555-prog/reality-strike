@@ -1,0 +1,19 @@
+# Optional one-click blueprint for Render (https://render.com/docs/blueprint-spec).
+# Creates a brand-new web service for REALITY STRIKE. Render terminates HTTPS
+# for you, so the self-signed LAN HTTPS listener is disabled and PUBLIC_URL is
+# filled in with the service's own URL after the first deploy.
+services:
+  - type: web
+    name: reality-strike
+    runtime: node
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: HTTPS
+        value: "0"
+      - key: PUBLIC_URL
+        sync: false
