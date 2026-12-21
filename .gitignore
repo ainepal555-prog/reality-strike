@@ -1,0 +1,10 @@
+# Dependencies
+node_modules/
+
+# Locally generated self-signed HTTPS dev certificates
+certs/
+
+# Logs / local env
+*.log
+.env
+.env.*
